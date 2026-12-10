@@ -118,10 +118,6 @@ plugs:
     interface: personal-files
     write:
       - $HOME/.local/share/icons
-  dot-config-autostart:
-    interface: personal-files
-    write:
-      - $HOME/.config/autostart
   desktop:
     mount-host-font-cache: false
   shmem:
@@ -317,8 +313,8 @@ parts:
     stage-packages:
       - libxkbcommon0:i386
     override-build: |
-        craftctl default
-        sed -i 's|MANGOHUD_LIB_NAME="/usr/\\$LIB/libMangoHud_shim.so"|MANGOHUD_LIB_NAME="/usr/lib/x86_64-linux-gnu/mangohud/libMangoHud_shim.so"|' $CRAFT_PART_INSTALL/usr/bin/mangohud
+      craftctl default
+      sed -i 's|MANGOHUD_LIB_NAME="/usr/\\$LIB/libMangoHud_shim.so"|MANGOHUD_LIB_NAME="/usr/lib/x86_64-linux-gnu/mangohud/libMangoHud_shim.so"|' $CRAFT_PART_INSTALL/usr/bin/mangohud
 
   mangohud64:
     after: [meson-deps, mangohud]
@@ -493,10 +489,6 @@ parts:
       - libvpx12:amd64
     override-build: |
       craftctl default
-      # Steam copies this file to create its autostart entry. Point it at the
-      # snap launcher, since a snap-only system has no /usr/bin/steam.
-      sed -i 's|^Exec=/usr/bin/steam|Exec=/snap/bin/steam|' \
-        $CRAFT_PART_INSTALL/usr/share/applications/steam.desktop
       # Set the snap version from the .deb package version
       craftctl set version=$(dpkg-parsechangelog -l $CRAFT_PART_INSTALL/usr/share/doc/steam-launcher/changelog.*.gz -S Version | sed -e s/1://g)
     stage:
@@ -608,7 +600,7 @@ apps:
       - removable-media
       - upower-observe
       - uinput
-      - dot-config-autostart
+    autostart: steam.desktop
   report:
     command-chain: [bin/desktop-launch]
     command: bin/steamreport
