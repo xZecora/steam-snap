@@ -49,6 +49,28 @@ ln -sf "$SNAP_REAL_HOME"/.local/share/icons/ "$SNAP_USER_COMMON"/.local/share/ic
 
 # Remove links from the user's applications folder that open the applications folder itself.
 find "$SNAP_REAL_HOME/.local/share/applications/" -type l -lname "$SNAP_REAL_HOME/.local/share/applications" -delete
+
+##################################
+# Autostart integration          #
+##################################
+
+# Steam writes its autostart entry to $XDG_CONFIG_HOME/autostart, which is
+# $SNAP_USER_COMMON/.config/autostart while we want it to go to ~/.config/autostart
+# in the real home directory.
+# Redirect that directory to the real user config so the
+# desktop session sees the entry.
+# We try, with the probe, to create a dir in the real .config to see if we have
+# write access (provided by a personal files plug).
+autostart_dir="$XDG_CONFIG_HOME/autostart"
+real_autostart="$SNAP_REAL_HOME/.config/autostart"
+autostart_probe="$real_autostart/.steam-autostart-probe.$$"
+if mkdir -p "$real_autostart" 2>/dev/null &&
+   ( : > "$autostart_probe" ) 2>/dev/null; then
+    rm -f "$autostart_probe"
+    [ -L "$autostart_dir" ] || rm -rf "$autostart_dir"
+    ln -sfn "$real_autostart" "$autostart_dir"
+fi
+
 "$SNAP/bin/nvidia32" &
 
 ################

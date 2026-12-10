@@ -37,6 +37,8 @@ layout:
     bind: $SNAP/usr/lib/steam
   /usr/share/zenity:
     bind: $SNAP/usr/share/zenity
+  /usr/share/applications/steam.desktop:
+    bind-file: $SNAP/usr/share/applications/steam.desktop
   /usr/libexec/glycin-loaders:
     bind: $SNAP/usr/libexec/glycin-loaders
   # https://discourse.ubuntu.com/t/the-graphics-core20-snap-interface/23000
@@ -116,6 +118,10 @@ plugs:
     interface: personal-files
     write:
       - $HOME/.local/share/icons
+  dot-config-autostart:
+    interface: personal-files
+    write:
+      - $HOME/.config/autostart
   desktop:
     mount-host-font-cache: false
   shmem:
@@ -487,6 +493,10 @@ parts:
       - libvpx12:amd64
     override-build: |
       craftctl default
+      # Steam copies this file to create its autostart entry. Point it at the
+      # snap launcher, since a snap-only system has no /usr/bin/steam.
+      sed -i 's|^Exec=/usr/bin/steam|Exec=/snap/bin/steam|' \
+        $CRAFT_PART_INSTALL/usr/share/applications/steam.desktop
       # Set the snap version from the .deb package version
       craftctl set version=$(dpkg-parsechangelog -l $CRAFT_PART_INSTALL/usr/share/doc/steam-launcher/changelog.*.gz -S Version | sed -e s/1://g)
     stage:
@@ -598,6 +608,7 @@ apps:
       - removable-media
       - upower-observe
       - uinput
+      - dot-config-autostart
   report:
     command-chain: [bin/desktop-launch]
     command: bin/steamreport
